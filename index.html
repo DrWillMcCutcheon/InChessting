@@ -104,7 +104,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 .km{font:600 12px var(--f);padding:5px 10px;border-radius:99px;border:1px solid var(--c);color:var(--c);background:none;cursor:pointer}.km.on{background:var(--c);color:var(--panel)}
 .gl{display:flex;flex-direction:column;gap:4px;max-height:360px;overflow:auto}.gl button{all:unset;display:grid;grid-template-columns:2em 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:6px;cursor:pointer;font-size:14px}.gl button:hover,.gl button:focus-visible{background:var(--bg)}
 .gl small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gl span{min-width:0}.gl em{font:600 11px var(--f);font-style:normal;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
-.gl b{font:600 13px var(--m);text-align:center;border-radius:4px;padding:2px 0;color:var(--panel)}.rW{background:var(--good)}.rL{background:var(--blun)}.rD{background:var(--mute)}#graph .mid{stroke:var(--line);stroke-dasharray:3 3}#graph .area{fill:var(--sqL);opacity:.8}#graph .ln{fill:none;stroke:var(--ink);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.gl b{font:600 13px var(--m);text-align:center;border-radius:4px;padding:2px 0;color:var(--panel)}.rW{background:var(--good)}.rL{background:var(--blun)}.rX{background:var(--line);color:var(--ink)!important}.rD{background:var(--mute)}#graph .mid{stroke:var(--line);stroke-dasharray:3 3}#graph .area{fill:var(--sqL);opacity:.8}#graph .ln{fill:none;stroke:var(--ink);stroke-width:1.4;vector-effect:non-scaling-stroke}
 .pill{font:600 12px var(--f);padding:5px 10px;border-radius:99px;border:1px solid}.pill.t{color:var(--blun);border-color:var(--blun);animation:pop .5s}.pill.c{color:var(--best);border-color:var(--best);animation:pop .5s}.pill.q{color:var(--mute);border-color:var(--line)}
 @keyframes pop{0%{transform:scale(.8);opacity:0}}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -173,7 +173,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 </div>
 
 <details id="about" style="text-align:center;font:11px var(--f);color:var(--mute);margin:16px auto 0;max-width:420px;padding:0 16px"><summary style="cursor:pointer;opacity:.7">About &amp; licences</summary><p style="margin:6px 0;line-height:1.5">InChessting &copy; 2026 Will McCutcheon. Free software under the <a href="https://github.com/DrWillMcCutcheon/InChessting/blob/main/LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU GPL v3</a>, with NO WARRANTY. Uses Stockfish (GPL-3.0), chess.js (BSD-2), the tensorflow_chessbot network (MIT) and Lichess opening names (CC0). Source code and full credits: <a href="https://github.com/DrWillMcCutcheon/InChessting" target="_blank" rel="noopener" style="color:inherit">github.com/DrWillMcCutcheon/InChessting</a></p></details>
-<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build b8aeb0327d</p>
+<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build 7945eceabd</p>
 <script src="chess.js"></script>
 <script>
 const $=s=>document.querySelector(s),ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -344,7 +344,10 @@ function peel(){const A=$('#duel'),C=$('#duelC'),r0=A.getBoundingClientRect(),go
  SPLIT=true;ls.set('ct.split',true);labLayout(true);RV.VL&&vGo(RV.VL.i,1);const r1=C.getBoundingClientRect();
  C.classList.add('mv');C.style.transition='none';C.style.transformOrigin='100% 100%';C.style.transform=`translateY(${r0.top-r1.top}px) rotate(-4deg) scale(.97)`;C.style.boxShadow='0 10px 24px rgba(0,0,0,.5)';C.getBoundingClientRect();
  C.style.transition='transform .6s cubic-bezier(.2,.8,.25,1),box-shadow .6s';C.style.transform='none';C.style.boxShadow='';setTimeout(()=>{C.style.cssText='';C.classList.remove('mv')},650)}
-function labGame(free,fen,cl){const c=cl||$('#col').value,col=c=='r'?'wb'[Math.random()*2|0]:c,g={lab:free?2:1,c:col,s:'',opp:free?'yourself':'Computer \u00b7 '+$('#skill').selectedOptions[0].text,d:new Date().toISOString().slice(0,10),o:free?'Analysis board':'Analysis game'};
+// lines explored on the analysis board, in play with analysis or from a picture are kept in the games list (marked with a pencil), from their start position, updated as you play
+function labSave(){const V=RV&&RV.VL;if(!MY||!RV||!RV.g.lab||RV.g.nosave||!V||!V.mv.length)return;const g={ex:RV.g.lab,f0:RV.F[0],s:V.mv.map(m=>m.san).join(' '),c:me,r:'',opp:RV.g.opp,d:RV.g.d,o:RV.g.o,id:RV.g.id};
+ const i=MY.games.findIndex(x=>x.id==g.id);if(i>=0)MY.games[i]=g;else MY.games.push(g);svMY()}
+function labGame(free,fen,cl){const c=cl||$('#col').value,col=c=='r'?'wb'[Math.random()*2|0]:c,g={lab:free?2:1,c:col,s:'',opp:free?'yourself':'Computer \u00b7 '+$('#skill').selectedOptions[0].text,d:new Date().toISOString().slice(0,10),o:(free?'Analysis board':'Analysis game')+(fen&&fen.split(' ')[0]!='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR'?' \u00b7 from a position':''),id:Date.now()};
  RV={g:{...g,tp:{}},S:[],F:[fen||new Chess().fen()],E:[],k:0,N:[],K:[]};me=col;flip=me=='b';flipUI();tab('review');$('#vReview').classList.add('lab');$('[data-a="rvBack"]').textContent='Done';RV.VL={base:0,mv:[],i:0,hint:{}};
  $('#rvHead').textContent='vs '+g.opp;$('#rvRes').innerHTML=free?'Analysis board<small>both sides</small>':`Analysis game<small>as ${me=='w'?'White':'Black'}</small>`;$('#rvStats').innerHTML='';labLayout(true);vGo(0);cpuGo()}
 async function cpuGo(){const V=RV&&RV.VL,f=V&&vfen();if(!V||RV.g.lab!=1||V.i<V.mv.length)return;const c=new Chess(f);if(c.turn()==me||c.game_over())return;const t0=Date.now(),u=await cpuMove(f);await new Promise(r=>setTimeout(r,Math.max(0,1600-(Date.now()-t0)))); // a moment to see your own move first
@@ -386,14 +389,14 @@ function fixUser(u){u=u.trim().toLowerCase();if(!MY||!u||MY.user==u)return;MY.ga
  MY.user=u;drills=drills.filter(d=>!d.note.toLowerCase().startsWith('vs '+u+' '));ls.set('ct.my',MY);ls.set('ct.drills',drills)}
 function buildOpp(){OPP={elo:1000,tree:new Map};if(!MY)return;const L=MY.games.filter(g=>g.r=='L'&&g.e),E=(L.length?L:MY.games.filter(g=>g.e));OPP.elo=E.length?Math.round(E.reduce((a,g)=>a+g.e,0)/E.length/50)*50:1000;
  // the opening tree replays the start of every game (slow with many games), so it is built in small pieces after the app has opened, or at once if a book move is wanted first
- const Q=MY.games.slice(),id=OPP;OPP.todo=()=>{while(Q.length&&OPP===id)oppAdd(Q.shift())};(function step(){if(OPP!==id)return;const t=performance.now();while(Q.length&&performance.now()-t<12)oppAdd(Q.shift());if(Q.length)setTimeout(step,30)})();
+ const Q=MY.games.filter(g=>!g.ex),id=OPP;OPP.todo=()=>{while(Q.length&&OPP===id)oppAdd(Q.shift())};(function step(){if(OPP!==id)return;const t=performance.now();while(Q.length&&performance.now()-t<12)oppAdd(Q.shift());if(Q.length)setTimeout(step,30)})();
  $('#useBook').disabled=false;$('#useBook').checked=ls.get('ct.book',true);$('#bookLbl').textContent=`Opponent plays openings from my games (${MY.games.length})`}
 function oppAdd(g){const w=g.r=='L'?3:1; // each game's opponent opening moves are worked out once and kept with the game
  if(!g.ok){const b=new Chess();g.ok=[];for(const t of g.s.split(' ').slice(0,24)){const k=key(b.fen()),opp=b.turn()!=g.c,m=b.move(t,{sloppy:true});if(!m)break;if(opp)g.ok.push([k,m.from+m.to+(m.promotion||'')])}svMY()}
  for(const[k,u]of g.ok){const T=OPP.tree.get(k)||{};T[u]=(T[u]||0)+w;OPP.tree.set(k,T)}}
 function book(f){OPP.todo&&OPP.todo();const T=OPP.tree.get(key(f));if(!T)return null;let r=Math.random()*Object.values(T).reduce((a,b)=>a+b,0);for(const[u,w]of Object.entries(T))if((r-=w)<0)return u;return null}
 function mine(){const el=$('#mSum');$('#mList').hidden=!(MY&&MY.games.length);if(!MY||!MY.games.length){el.innerHTML='<span class="lbl">Your games</span><div class="why">No games yet. Paste one above to review it. The sparring opponent will then play the openings your real opponents use against you, at their rating, and your losses become drills.</div>';return}
- const G_=MY.games,n=k=>G_.filter(g=>g.r==k).length,L=G_.filter(g=>g.r=='L'),op={};G_.forEach(g=>{const o=op[g.o]||(op[g.o]={n:0,l:0});o.n++;o.l+=g.r=='L'});
+ const G_=MY.games.filter(g=>!g.ex),n=k=>G_.filter(g=>g.r==k).length,L=G_.filter(g=>g.r=='L'),op={};G_.forEach(g=>{const o=op[g.o]||(op[g.o]={n:0,l:0});o.n++;o.l+=g.r=='L'});
  const top=Object.entries(op).filter(([,o])=>o.l).sort((a,b)=>b[1].l-a[1].l).slice(0,5),A=L.filter(g=>g.a),ph={Opening:0,Middlegame:0,Endgame:0};A.forEach(g=>g.a.ph&&ph[g.a.ph]++);
  const lr=c=>{const x=G_.filter(g=>g.c==c);return x.length?Math.round(100*x.filter(g=>g.r=='L').length/x.length)+'%':'-'};
  el.innerHTML=`<span class="lbl">${MY.user} &#183; overall</span><div class="stats"><div><b>${G_.length}</b>games</div><div><b style="color:var(--good)">${n('W')}</b>won</div><div><b style="color:var(--blun)">${n('L')}</b>lost</div><div><b>${n('D')}</b>drawn</div><div><b>${OPP.elo}</b>opp. avg</div></div>
@@ -401,7 +404,7 @@ function mine(){const el=$('#mSum');$('#mList').hidden=!(MY&&MY.games.length);if
  <span class="lbl">Openings you lose in most</span><div class="ot">${top.map(([k,o])=>`<span>${k}</span><span>${o.l} lost / ${o.n}</span>`).join('')||'<span>None yet</span>'}</div>
  <span class="lbl">Where your lost games first go wrong ${A.length?`(${A.length} of ${L.length} checked)`:''}</span>
  ${A.length?Object.entries(ph).map(([k,v])=>`<div class="ot"><span>${k}</span><span>${v}</span></div><div class="pb2"><i style="width:${100*v/A.length}%"></i></div>`).join(''):'<div class="why">Run the mistake finder to see this.</div>'}
- <div class="row"><button class="btn p" data-a="spar">Spar my opponents</button><button class="btn" data-a="scan" ${scanning?'disabled':''}>${scanning?'Checking...':`Find my mistakes (${L.length-A.length} losses left)`}</button><button class="btn" data-a="clr">Clear games</button></div><div class="why" id="scanMsg"></div>`;$('#mList').innerHTML=`<span class="lbl">Your games &#183; tap one to review</span><div class="gl">${G_.map((g,i)=>[g,i]).reverse().slice(0,40).map(([g,i])=>`<button data-a="rv" data-i="${i}"><b class="r${g.r}">${g.r}</b><span>vs ${g.opp}${g.e?` (${g.e})`:''}<small>${g.d} &#183; ${g.o}</small></span><em>${g.rv&&g.rv.length>g.s.split(' ').length?'reviewed':'review'}</em></button>`).join('')}</div>`}
+ <div class="row"><button class="btn p" data-a="spar">Spar my opponents</button><button class="btn" data-a="scan" ${scanning?'disabled':''}>${scanning?'Checking...':`Find my mistakes (${L.length-A.length} losses left)`}</button><button class="btn" data-a="clr">Clear games</button></div><div class="why" id="scanMsg"></div>`;$('#mList').innerHTML=`<span class="lbl">Your games &#183; tap one to review</span><div class="gl">${MY.games.map((g,i)=>[g,i]).reverse().slice(0,40).map(([g,i])=>`<button data-a="rv" data-i="${i}"><b class="r${g.ex?'X':g.r}">${g.ex?'&#9998;':g.r}</b><span>vs ${g.opp}${g.e?` (${g.e})`:''}<small>${g.d} &#183; ${g.o}</small></span><em>${g.rv&&g.rv.length>g.s.split(' ').length?'reviewed':'review'}</em></button>`).join('')}</div>`}
 async function scan(){if(scanning)return;scanning=true;mine();const todo=MY.games.filter(g=>g.r=='L'&&!g.a).slice(-25),AL='depth 8 movetime 120';let k=0;
  for(const g of todo){const b=new Chess(),F=[b.fen()],S=g.s.split(' ');for(const t of S){if(!b.move(t,{sloppy:true}))break;F.push(b.fen())}
   const E=[];for(const f of F.slice(0,-1))E.push(await ev(f,20,AL));let first=null;
@@ -429,7 +432,7 @@ $('#impD').onclick=async()=>{const gi=await doImport();if(gi!=null)drillGame(gi)
 $('#pgnTxt').addEventListener('paste',()=>setTimeout(()=>{if($('#pgnTxt').value.includes('['))doImport()},0));
 // --- game review: one engine pass per ply (cached in the game), then grades + key moments + stepper
 let RV=null,RA=[];const RL='depth 11 movetime 250',pk=(e,t)=>e?{cp:e.cp,mate:e.mate,best:e.best,cp2:e.lines&&e.lines[1]?e.lines[1].cp:null}:null;
-async function review(i){GSW=0;labLayout(false);$('#vReview').classList.remove('pl','sp');const g=MY.games[i],S=[],F=[],b=new Chess();F.push(b.fen());for(const t of g.s.split(' ')){const m=b.move(t,{sloppy:true});if(!m)break;S.push(m);F.push(b.fen())}
+async function review(i){GSW=0;labLayout(false);$('#vReview').classList.remove('pl','sp');const g=MY.games[i],S=[],F=[],b=g.f0?new Chess(g.f0):new Chess();F.push(b.fen());for(const t of g.s.split(' ')){const m=b.move(t,{sloppy:true});if(!m)break;S.push(m);F.push(b.fen())}
  $('#vReview').classList.remove('lab');$('[data-a="rvBack"]').textContent='Games';g.tp=g.tp||{};const id=RV={g,S,F,E:(g.rv||[]).slice(0,F.length),k:0,N:[],K:[]};Object.entries(g.tp).forEach(([j,T])=>T&&put(F[j],T,(g.tpd||{})[j]||10));me=g.c;flip=me=='b';flipUI();tab('review');rvCalc();rvGo(0);
  for(let j=RV.E.length;j<F.length;j++){const o=await ev(F[j],20,RL);if(RV!==id||mode!='review')break;RV.E[j]=pk(o);if(j%3==2||j==F.length-1){rvCalc();rvGo(RV.k,1)}}
  g.rv=id.E;svMY();if(RV!==id||mode!='review'||id.E.length<F.length)return;if(id.want){id.want=0;startDrill()}
@@ -628,7 +631,7 @@ function vback(u){const V=RV.VL;if(V&&V.i>0){vGo(V.i-1);return vplay(u)}const k=
 function vplay(u,hold){let V=RV.VL;
  if(!V){const g=RV.S[RV.k];if(g&&same(g.from+g.to+(g.promotion||''),u))return rvGo(RV.k+1);V=RV.VL={base:RV.k,mv:[],i:0,hint:{}}}
  else if(V.i<V.mv.length){if(same(V.mv[V.i].u,u))return vGo(V.i+1);V.mv.length=V.i}
- const f0=vfen(),c=new Chess(f0),m=c.move(U(u));if(!m)return;const e={u,san:m.san,fen:c.fen(),col:m.color};V.mv.push(e);vGo(V.mv.length);if(RV.g.lab&&m.color==me&&!hold)cpuGo();
+ const f0=vfen(),c=new Chess(f0),m=c.move(U(u));if(!m)return;const e={u,san:m.san,fen:c.fen(),col:m.color};V.mv.push(e);vGo(V.mv.length);labSave();if(RV.g.lab&&m.color==me&&!hold)cpuGo();
  const id=RV,fresh=()=>RV===id&&RV.VL===V&&mode=='review';(async()=>{const o=await ev(e.fen,20,RL);e.w=c.game_over()?(c.in_checkmate()?(c.turn()=='w'?0:100):50):W(c.turn()=='w'?o.cp:-o.cp);if(fresh())vGo(V.i,1)})()}
 function vGo(i,soft){const V=RV.VL,{S,F,E}=RV;if(!soft){SC=null;peek=null;LN=null}V.i=Math.max(0,Math.min(V.mv.length,i));
  G.load(F[0]);for(let j=0;j<V.base;j++)G.move(S[j].san);for(let j=0;j<V.i;j++)G.move(V.mv[j].san);if(!soft)sel=hl=null;rd={};arrow=null;RA=[];last=null;
@@ -773,7 +776,7 @@ function rvGo(k,soft){if(soft&&(LN||SC||RV.VL||RV.DR&&dsp()!=null&&RV.k==dsp()))
  last=n?{fen0:F[j],best:BU(j),played:n.u,loss:n.loss}:null;
  RA=[];if(n){if(!n.bt)RA.push([n.u,`rgba(${lc(n.loss)},.85)`]);if(BU(j))RA.push([BU(j),`rgba(${mateIn(j)!=null?MC:lc(0)},.95)`,0,1]);{const pb=BU(k);if(!mine&&n.loss>=20&&pb&&pb!='(none)')RA.push([pb,'rgba(132,128,146,.95)',0,1])}}
  const done=E.length>=F.length,nx=N[k],tail=nx&&nx.crit&&nx.col==me?'<div class="why"><b>Critical moment next.</b> Only one move keeps your advantage here. Try to find it before pressing Next.</div>':'',nT=F.slice(0,-1).filter(PT).length,prog=done?nT<S.length?`<div class="why">Preparing top-10 plots: ${nT} of ${S.length}</div>`:'':`<div class="why">Analysing ${E.length} of ${F.length} positions...</div>`;
- const R={W:'You won',L:'You lost',D:'Draw'}[g.r];
+ const R=g.ex?'Explored line':{W:'You won',L:'You lost',D:'Draw'}[g.r];
  $('#rvHead').textContent=`vs ${g.opp}${g.e?` (${g.e})`:''} \u00b7 ${g.d}`;$('#rvRes').innerHTML=`${R}<small>as ${me=='w'?'White':'Black'}</small>`;
   rvSt()
  let h;if(!k)h=`<span class="lbl">${g.o}</span><div class="why">${done?`${K.length} key moments found. Tap one in Key moments to jump to it, or step through with Next and the arrow keys.`:'Step through while the engine works. Grades fill in as each move is checked.'}</div>`;
@@ -803,7 +806,7 @@ const GAL=[['Shirov: ...Bh3!!','Topalov v Shirov, Linares 1998','8/8/4kpp1/3p1b2
  ['Reti: 1.Kg7, the king catches the pawn','Richard Reti, study 1921','7K/8/k1P5/7p/8/8/8/8 w - - 0 1','w',0,'Kg7 h4 Kf6 Kb6 Ke5 Kxc6 Kf4 h3 Kg3 h2 Kxh2'],
  ['Saavedra: 1.c7, then 6.c8=R!','Saavedra position, 1895','8/8/1KP5/3r4/8/8/8/k7 w - - 0 1','w',0,'c7 Rd6+ Kb5 Rd5+ Kb4 Rd4+ Kb3 Rd3+ Kc2 Rd4 c8=R Ra4 Kb3']];
 $('#galL').innerHTML=GAL.map((g,i)=>`<button class="btn" data-i="${i}" style="text-align:left"><b>${g[0]}</b><br><small>${g[1]}</small></button>`).join('');
-$('#galL').onclick=ev_=>{const t=ev_.target.closest('[data-i]');if(!t)return;const[nm,src,fen,col,k,ms]=GAL[+t.dataset.i];labGame(1,fen||undefined,col);$('#rvHead').textContent=src;
+$('#galL').onclick=ev_=>{const t=ev_.target.closest('[data-i]');if(!t)return;const[nm,src,fen,col,k,ms]=GAL[+t.dataset.i];labGame(1,fen||undefined,col);RV.g.nosave=1;$('#rvHead').textContent=src;
  const V=RV.VL,c=new Chess(RV.F[0]);for(const san of ms.split(' ')){const m=c.move(san);V.mv.push({u:m.from+m.to+(m.promotion||''),san:m.san,fen:c.fen(),col:m.color})}
  for(const e of V.mv)ev(e.fen,20,RL).then(o=>{const c_=new Chess(e.fen);e.w=c_.game_over()?(c_.in_checkmate()?(c_.turn()=='w'?0:100):50):W(c_.turn()=='w'?o.cp:-o.cp)});
  vGo(k+1);setTimeout(()=>ACT.think(),300)};$('#thr').onchange=draw;$('#auto').checked=ls.get('ct.auto',false);$('#auto').onchange=()=>{ls.set('ct.auto',$('#auto').checked);draw()};$('#peek').onclick=()=>{if(!last||mode!='play')return;peek=peek?null:new Chess(last.fen0);draw()};$('#copy').onclick=()=>{const t=`[FEN "${G.fen()}"]\nYou: ${me=='w'?'White':'Black'}\n`+G.pgn(),ok=()=>$('#copy').textContent='Copied',fb=()=>{say('#coach',`<span class="lbl">Select all and copy</span><textarea id="pgn" readonly style="width:100%;height:90px;font:12px var(--m);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px"></textarea>`);$('#pgn').value=t;$('#pgn').select()};try{navigator.clipboard.writeText(t).then(ok,fb)}catch{fb()}};$('#flip').onclick=()=>{flip=!flip;draw()};
