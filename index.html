@@ -173,7 +173,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 </div>
 
 <details id="about" style="text-align:center;font:11px var(--f);color:var(--mute);margin:16px auto 0;max-width:420px;padding:0 16px"><summary style="cursor:pointer;opacity:.7">About &amp; licences</summary><p style="margin:6px 0;line-height:1.5">InChessting &copy; 2026 Will McCutcheon. Free software under the <a href="https://github.com/DrWillMcCutcheon/InChessting/blob/main/LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU GPL v3</a>, with NO WARRANTY. Uses Stockfish (GPL-3.0), chess.js (BSD-2), the tensorflow_chessbot network (MIT) and Lichess opening names (CC0). Source code and full credits: <a href="https://github.com/DrWillMcCutcheon/InChessting" target="_blank" rel="noopener" style="color:inherit">github.com/DrWillMcCutcheon/InChessting</a></p></details>
-<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build b246c9c3e0</p>
+<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build c552ea9672</p>
 <script src="chess.js"></script>
 <script>
 const $=s=>document.querySelector(s),ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -768,9 +768,10 @@ let BLA=ls.get('ct.pvA',false),LA=[];const PVN=6,pvOf=f=>{const D=DJ&&DJ.f==f&&!
 function slide(a,b){const q=s=>$('#board').querySelector(`[aria-label="${s}"],[aria-label^="${s} "]`),A=q(a),B=q(b),p=B&&B.querySelector('.pw,.pb');if(!A||!p)return;const r=A.getBoundingClientRect(),t=B.getBoundingClientRect();
  B.style.overflow='visible';B.style.zIndex=3;B.style.position='relative';p.style.transition='none';p.style.transform=`translate(${r.left-t.left}px,${r.top-t.top}px)`;p.style.position='relative';p.style.zIndex=5;p.getBoundingClientRect();p.style.transition='transform .38s cubic-bezier(.3,.7,.3,1)';p.style.transform='none';setTimeout(()=>{B.style.overflow=B.style.zIndex=''},420)}
 const curF=()=>RV&&(RV.VL?vfen():RV.F[RV.k]);
-let PVW=null;async function pvPlay(){const f=EPF||curF(),kb=$('[data-a="rvKey"]');let pv=pvOf(f).slice(0,10);
+let PVW=null;async function pvPlay(){const f=cardF()||EPF||curF(), // the line from the card's position: the best move there (the green arrow), then how it goes on
+ kb=$('[data-a="rvKey"]');let pv=pvOf(f).slice(0,10);
  // no line for this position yet: put it first for the deep search and wait a moment for one
- if(!pv.length){kb.classList.add('run');PVW=f;deepNav();const t0=Date.now();while(!(pv=pvOf(f).slice(0,10)).length&&Date.now()-t0<8000&&PVW==f)await new Promise(r=>setTimeout(r,150));PVW=null;if(!pv.length||curF()!=f){kb.classList.remove('run');return}}
+ if(!pv.length){kb.classList.add('run');PVW=f;deepNav();const t0=Date.now();while(!(pv=pvOf(f).slice(0,10)).length&&Date.now()-t0<8000&&PVW==f)await new Promise(r=>setTimeout(r,150));PVW=null;if(!pv.length){kb.classList.remove('run');return}}
  const id=LN={};kb.classList.add('run');peek=new Chess(f);sel=hl=null;LA=[];draw(); // the fish: just the pieces, sliding, with the from/to squares lit
  for(let i=0;i<pv.length;i++){await new Promise(r=>setTimeout(r,i?900:500));if(LN!==id)return;const m_=peek.move(U(pv[i]));if(!m_)break;draw();slide(m_.from,m_.to);$('#engPV').querySelectorAll('.pvm').forEach((e,k)=>e.classList.toggle('on',k==i))}
  await new Promise(r=>setTimeout(r,1400));kb.classList.remove('run');if(LN===id){LN=null;peek=null;LA=[];redraw()}}
