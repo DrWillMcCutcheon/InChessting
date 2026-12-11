@@ -174,7 +174,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 </div>
 
 <details id="about" style="text-align:center;font:11px var(--f);color:var(--mute);margin:16px auto 0;max-width:420px;padding:0 16px"><summary style="cursor:pointer;opacity:.7">About &amp; licences</summary><p style="margin:6px 0;line-height:1.5">InChessting &copy; 2026 Will McCutcheon. Free software under the <a href="https://github.com/DrWillMcCutcheon/InChessting/blob/main/LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU GPL v3</a>, with NO WARRANTY. Uses Stockfish (GPL-3.0), chess.js (BSD-2), the tensorflow_chessbot network (MIT) and Lichess opening names (CC0). Source code and full credits: <a href="https://github.com/DrWillMcCutcheon/InChessting" target="_blank" rel="noopener" style="color:inherit">github.com/DrWillMcCutcheon/InChessting</a></p></details>
-<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build 77af1085bc</p>
+<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build 941c575755</p>
 <script src="chess.js"></script>
 <script>
 const $=s=>document.querySelector(s),ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -803,10 +803,14 @@ const mvn=j=>`${(j>>1)+1}${RV.S[j].color=='w'?'.':'...'}\u00a0${RV.S[j].san}`;
 // bars are the share of moves at each loss (square-root height, so one blunder still shows), shaded zones are inaccuracy / mistake / blunder,
 // the triangle is where the game's accuracy sits on the same axis (a game that accurate is worth every move losing that much), and the faint outline is your usual game
 let DSC=ls.get('ct.dsc','sqrt');
-const dLT=l=>{l=Math.min(Math.max(l,0),60);return DSC=='log'?Math.log1p(l)/Math.log1p(60):Math.sqrt(l/60)},accL=a=>-Math.log((a+3.1669)/103.1668)/.04354,acF=l=>Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*l)-3.1669)),BE=[0,.3,1,2,3,5,7,10,14,20,25,30,40,60],NB=BE.length-1;
-function histOf(L){const h=Array(NB).fill(0);for(const l of L){let i=0;while(i<NB-1&&l>=BE[i+1])i++;h[i]++}return h.map(v=>L.length?v/L.length:0)}
-function usual(k){let n=0;const h=Array(NB).fill(0);for(const g of MY?MY.games:[])if(g.ls&&!g.ex&&g!==RV?.g){const H=histOf(g.ls[k]);n++;H.forEach((v,i)=>h[i]+=v)}return n>2?h.map(v=>v/n):null}
-function distSvg(A,B,la,lb,uA,uB){const el=$('#rvDist');if(!el)return;const Wd=el.clientWidth||300,H=104,cx=Wd/2,hw=cx-10,top=24,ax=H-14,ph=ax-top,X=(s,l)=>cx+s*dLT(l)*hw,Y=f=>ax-ph*Math.sqrt(Math.min(1,f));
+// the axis: square-root (or log) of the loss, bent slightly so the zone lines at 3/10/20/30% fall on bar edges and every bar is the same width
+const ZE=[0,3,10,20,30,60],t0=l=>{l=Math.min(Math.max(l,0),60);return DSC=='log'?Math.log1p(l)/Math.log1p(60):Math.sqrt(l/60)};let ZK=null,ZD=null;
+function zk(){if(ZD==DSC)return ZK;const k=ZE.slice(1).map((b,i)=>Math.max(1,Math.round((t0(b)-t0(ZE[i]))*14)));ZD=DSC;return ZK=k}
+const dLT=l=>{const k=zk(),K=k.reduce((a,b)=>a+b);l=Math.min(Math.max(l,0),60);let i=0,c=0;while(i<4&&l>=ZE[i+1]){c+=k[i];i++}return(c+k[i]*(t0(l)-t0(ZE[i]))/(t0(ZE[i+1])-t0(ZE[i])))/K},
+binE=()=>{const k=zk(),E=[0];ZE.slice(1).forEach((b,i)=>{const a=ZE[i];for(let j=1;j<=k[i];j++){const t=t0(a)+(t0(b)-t0(a))*j/k[i];E.push(DSC=='log'?Math.expm1(t*Math.log1p(60)):60*t*t)}});E[E.length-1]=60;return E},accL=a=>-Math.log((a+3.1669)/103.1668)/.04354,acF=l=>Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*l)-3.1669));
+function histOf(L){const BE=binE(),NB=BE.length-1,h=Array(NB).fill(0);for(const l of L){let i=0;while(i<NB-1&&l>=BE[i+1])i++;h[i]++}return h.map(v=>L.length?v/L.length:0)}
+function usual(k){let n=0;const h=Array(binE().length-1).fill(0);for(const g of MY?MY.games:[])if(g.ls&&!g.ex&&g!==RV?.g){const H=histOf(g.ls[k]);n++;H.forEach((v,i)=>h[i]+=v)}return n>2?h.map(v=>v/n):null}
+function distSvg(A,B,la,lb,uA,uB){const el=$('#rvDist');if(!el)return;const BE=binE(),NB=BE.length-1,Wd=el.clientWidth||300,H=104,cx=Wd/2,hw=cx-10,top=24,ax=H-14,ph=ax-top,X=(s,l)=>cx+s*dLT(l)*hw,Y=f=>ax-ph*Math.sqrt(Math.min(1,f));
  let o=`<line x1="${cx}" x2="${cx}" y1="${top-4}" y2="${ax}" class="dc"/>`;
  for(const s of[-1,1]){const L=s<0?A:B,u=s<0?uA:uB;
   // zones: about-best (under 3%) and good (3-10%) gently tinted, then inaccuracy, mistake, blunder; each with its count
