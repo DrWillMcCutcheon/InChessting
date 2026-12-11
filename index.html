@@ -55,7 +55,7 @@ select,.btn{font:600 13px var(--f);padding:8px 12px;border-radius:6px;border:1px
 .moves{display:grid;grid-template-columns:2.4em 1fr 1fr;gap:2px 8px;font:14px var(--m);max-height:220px;overflow:auto;font-variant-numeric:tabular-nums}
 .moves span{display:flex;align-items:center;gap:6px}.moves .n{color:var(--mute)}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;background:currentColor}.dot.od{background:none;border:1.5px dashed currentColor;box-sizing:border-box}.moves .mv b{font-weight:500}.moves .mv.on b{color:inherit!important}
-#rvDist{display:block;width:100%;height:104px;margin:4px 0 2px;cursor:pointer}#rvDist .dc{stroke:var(--line);stroke-width:1}#rvDist .du{fill:none;stroke:var(--mute);stroke-width:1;opacity:.45;stroke-dasharray:3 2}#rvDist .dm{fill:var(--ink)}#rvDist .da{font:600 15px var(--m);fill:var(--ink)}#rvDist .dl{font:10px var(--f);fill:var(--mute)}#rvDist .dt{font:9px var(--m);fill:var(--mute)}#rvDist .dz{font:600 10px var(--m)}
+#rvDist{display:block;width:100%;height:104px;margin:4px 0 2px;cursor:pointer}#rvDist .dc{stroke:var(--line);stroke-width:1}#rvDist .du{fill:none;stroke:var(--ink);stroke-width:1.2;opacity:.35}#rvDist .dm{fill:var(--ink)}#rvDist .da{font:600 15px var(--m);fill:var(--ink)}#rvDist .dl{font:10px var(--f);fill:var(--mute)}#rvDist .dt{font:9px var(--m);fill:var(--mute)}#rvDist .dz{font:600 10px var(--m)}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font:12px var(--f);color:var(--mute)}
 .stats b{display:block;font:600 18px var(--m);color:var(--ink)}
 label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
@@ -174,7 +174,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 </div>
 
 <details id="about" style="text-align:center;font:11px var(--f);color:var(--mute);margin:16px auto 0;max-width:420px;padding:0 16px"><summary style="cursor:pointer;opacity:.7">About &amp; licences</summary><p style="margin:6px 0;line-height:1.5">InChessting &copy; 2026 Will McCutcheon. Free software under the <a href="https://github.com/DrWillMcCutcheon/InChessting/blob/main/LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU GPL v3</a>, with NO WARRANTY. Uses Stockfish (GPL-3.0), chess.js (BSD-2), the tensorflow_chessbot network (MIT) and Lichess opening names (CC0). Source code and full credits: <a href="https://github.com/DrWillMcCutcheon/InChessting" target="_blank" rel="noopener" style="color:inherit">github.com/DrWillMcCutcheon/InChessting</a></p></details>
-<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build 4ba5956205</p>
+<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build 77af1085bc</p>
 <script src="chess.js"></script>
 <script>
 const $=s=>document.querySelector(s),ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -339,7 +339,7 @@ $('#setupB').onclick=()=>{const b=new Chess().board().flat();ED={B:b.map(p=>({p:
 // in the analysis modes the card can be split in two: the other side's last move above the board, yours below (the corner "peel" switches); against the computer the plots also move down
 let SPLIT=ls.get('ct.split',true);addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.peel'))e.stopPropagation()},true);
 function labLayout(on){const lab=on&&RV&&RV.g.lab,top=on&&!!RV&&SPLIT,C=$('#duelC'),L=$('#plotsLow'),lo=lab==1;$('#oppP').hidden=!top;L.hidden=!lo;if(top)$('#oppP .sec').append(C);else $('#duel').after(C);
- if(lo)L.append($('#rvGood'),$('#rvGW'));else $('#rvStats').after($('#rvGood'),$('#rvGW'));$('#vReview').classList.toggle('pl',!!on);$('#vReview').classList.toggle('sp',top)}
+ if(lo)L.append($('#rvGood'),$('#rvGW'));else $('#rvDist').after($('#rvGood'),$('#rvGW'));$('#vReview').classList.toggle('pl',!!on);$('#vReview').classList.toggle('sp',top)}
 // the sticker animation: the top card peels off the bottom one and slides up to its place above the board, or slides back down and sticks
 function peel(){const A=$('#duel'),C=$('#duelC'),r0=A.getBoundingClientRect(),go=!SPLIT;
  if(!go){const r1=C.getBoundingClientRect();C.style.transition='transform .45s cubic-bezier(.5,0,.6,1),opacity .45s';C.classList.add('mv');C.style.transformOrigin='100% 100%';C.style.transform=`translateY(${r0.top-r1.top}px) rotate(0deg)`;C.style.opacity='.2';
@@ -803,15 +803,18 @@ const mvn=j=>`${(j>>1)+1}${RV.S[j].color=='w'?'.':'...'}\u00a0${RV.S[j].san}`;
 // bars are the share of moves at each loss (square-root height, so one blunder still shows), shaded zones are inaccuracy / mistake / blunder,
 // the triangle is where the game's accuracy sits on the same axis (a game that accurate is worth every move losing that much), and the faint outline is your usual game
 let DSC=ls.get('ct.dsc','sqrt');
-const dLT=l=>{l=Math.min(Math.max(l,0),60);return DSC=='log'?Math.log1p(l)/Math.log1p(60):Math.sqrt(l/60)},accL=a=>-Math.log((a+3.1669)/103.1668)/.04354,acF=l=>Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*l)-3.1669)),NB=12;
-function histOf(L){const h=Array(NB).fill(0);for(const l of L)h[Math.min(NB-1,Math.floor(dLT(l)*NB))]++;return h.map(v=>L.length?v/L.length:0)}
+const dLT=l=>{l=Math.min(Math.max(l,0),60);return DSC=='log'?Math.log1p(l)/Math.log1p(60):Math.sqrt(l/60)},accL=a=>-Math.log((a+3.1669)/103.1668)/.04354,acF=l=>Math.max(0,Math.min(100,103.1668*Math.exp(-.04354*l)-3.1669)),BE=[0,.3,1,2,3,5,7,10,14,20,25,30,40,60],NB=BE.length-1;
+function histOf(L){const h=Array(NB).fill(0);for(const l of L){let i=0;while(i<NB-1&&l>=BE[i+1])i++;h[i]++}return h.map(v=>L.length?v/L.length:0)}
 function usual(k){let n=0;const h=Array(NB).fill(0);for(const g of MY?MY.games:[])if(g.ls&&!g.ex&&g!==RV?.g){const H=histOf(g.ls[k]);n++;H.forEach((v,i)=>h[i]+=v)}return n>2?h.map(v=>v/n):null}
 function distSvg(A,B,la,lb,uA,uB){const el=$('#rvDist');if(!el)return;const Wd=el.clientWidth||300,H=104,cx=Wd/2,hw=cx-10,top=24,ax=H-14,ph=ax-top,X=(s,l)=>cx+s*dLT(l)*hw,Y=f=>ax-ph*Math.sqrt(Math.min(1,f));
  let o=`<line x1="${cx}" x2="${cx}" y1="${top-4}" y2="${ax}" class="dc"/>`;
  for(const s of[-1,1]){const L=s<0?A:B,u=s<0?uA:uB;
-  for(const[a,b,c]of[[10,20,'inac'],[20,30,'mist'],[30,60,'blun']]){const x0=X(s,a),x1=X(s,b),n=L.filter(l=>l>=a&&(b==60||l<b)).length;o+=`<rect x="${Math.min(x0,x1)}" width="${Math.abs(x1-x0)}" y="${top}" height="${ph}" fill="var(--${c})" opacity=".13"/><text x="${(x0+x1)/2}" y="${top+9}" text-anchor="middle" class="dz" fill="var(--${c})">${n||''}</text>`}
-  const h=histOf(L),bw=hw/NB;h.forEach((f,i)=>{if(!f)return;const l=(i+.5)/NB,lo=DSC=='log'?Math.expm1(l*Math.log1p(60)):60*l*l,x=cx+s*(i*bw);o+=`<rect x="${s<0?x-bw+.5:x+.5}" width="${bw-1}" y="${Y(f)}" height="${ax-Y(f)}" fill="rgb(${lc(lo)})" rx="1"/>`});
-  if(u){let d='';u.forEach((f,i)=>{const x0=cx+s*i*bw,x1=cx+s*(i+1)*bw;d+=(i?'L':'M')+`${x0},${Y(f)}L${x1},${Y(f)}`});o+=`<path d="${d}" class="du"/>`}
+  // zones: about-best (under 3%) and good (3-10%) gently tinted, then inaccuracy, mistake, blunder; each with its count
+  for(const[a,b,c,op]of[[0,3,'best',.07],[3,10,'good',.05],[10,20,'inac',.13],[20,30,'mist',.13],[30,60,'blun',.13]]){const x0=X(s,a),x1=X(s,b),n=L.filter(l=>l>=a&&(b==60||l<b)).length;o+=`<rect x="${Math.min(x0,x1)}" width="${Math.abs(x1-x0)}" y="${top}" height="${ph}" fill="var(--${c})" opacity="${op}"/><text x="${(x0+x1)/2}" y="${top+9}" text-anchor="middle" class="dz" fill="var(--${c})">${n||''}</text>`}
+  o+=`<line x1="${X(s,3)}" x2="${X(s,3)}" y1="${top}" y2="${ax}" class="dc" stroke-dasharray="2 3"/>`;
+  const h=histOf(L);h.forEach((f,i)=>{if(!f)return;const xa=X(s,BE[i]),xb=X(s,BE[i+1]),x0=Math.min(xa,xb)+.5,w=Math.abs(xb-xa)-1;o+=`<rect x="${x0}" width="${Math.max(1,w)}" y="${Y(f)}" height="${ax-Y(f)}" fill="rgb(${lc((BE[i]+BE[i+1])/2)})" rx="1"/>`});
+  // your usual game: a smooth curve through the middle of each bin
+  if(u){const v=u.map((f,i)=>(u[Math.max(0,i-1)]+2*f+u[Math.min(NB-1,i+1)])/4),P=v.map((f,i)=>[X(s,(BE[i]+BE[i+1])/2),Y(f)]);P.unshift([cx,P[0][1]]);let d=`M${P[0][0]},${P[0][1]}`;for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];d+=`C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}o+=`<path d="${d}" class="du"/>`}
   if(L.length){const ac=L.reduce((a,l)=>a+acF(l),0)/L.length,xa=X(s,accL(ac)),gv=L.reduce((a,l)=>a+l,0);
    o+=`<path d="M${xa},${ax+1}l-4,6h8z" class="dm"/><text x="${s<0?4:Wd-4}" y="15" text-anchor="${s<0?'start':'end'}"><tspan class="da">${ac.toFixed(0)}</tspan><tspan class="dl" dx="5">${s<0?la:lb} \u00b7 ${(gv/L.length).toFixed(1)}% lost a move</tspan></text>`}
   for(const t of[10,20,30])o+=`<line x1="${X(s,t)}" x2="${X(s,t)}" y1="${ax}" y2="${ax+3}" class="dc"/>`;o+=`<text x="${X(s,30)}" y="${ax+11}" text-anchor="middle" class="dt">30%</text><text x="${X(s,10)}" y="${ax+11}" text-anchor="middle" class="dt">10</text>`}
