@@ -173,7 +173,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 </div>
 
 <details id="about" style="text-align:center;font:11px var(--f);color:var(--mute);margin:16px auto 0;max-width:420px;padding:0 16px"><summary style="cursor:pointer;opacity:.7">About &amp; licences</summary><p style="margin:6px 0;line-height:1.5">InChessting &copy; 2026 Will McCutcheon. Free software under the <a href="https://github.com/DrWillMcCutcheon/InChessting/blob/main/LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU GPL v3</a>, with NO WARRANTY. Uses Stockfish (GPL-3.0), chess.js (BSD-2), the tensorflow_chessbot network (MIT) and Lichess opening names (CC0). Source code and full credits: <a href="https://github.com/DrWillMcCutcheon/InChessting" target="_blank" rel="noopener" style="color:inherit">github.com/DrWillMcCutcheon/InChessting</a></p></details>
-<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build c552ea9672</p>
+<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build d38b747b3e</p>
 <script src="chess.js"></script>
 <script>
 const $=s=>document.querySelector(s),ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -771,7 +771,9 @@ const curF=()=>RV&&(RV.VL?vfen():RV.F[RV.k]);
 let PVW=null;async function pvPlay(){const f=cardF()||EPF||curF(), // the line from the card's position: the best move there (the green arrow), then how it goes on
  kb=$('[data-a="rvKey"]');let pv=pvOf(f).slice(0,10);
  // no line for this position yet: put it first for the deep search and wait a moment for one
- if(!pv.length){kb.classList.add('run');PVW=f;deepNav();const t0=Date.now();while(!(pv=pvOf(f).slice(0,10)).length&&Date.now()-t0<8000&&PVW==f)await new Promise(r=>setTimeout(r,150));PVW=null;if(!pv.length){kb.classList.remove('run');return}}
+ const dp=()=>Math.max(DJ&&DJ.f==f&&!DJ.u?DJ.d:0,DT[f]?.d||0);
+ // a line from a shallow search goes wrong after a move or two: put this position first and wait (up to 10 s) for depth 16
+ if(!pv.length||dp()<16){kb.classList.add('run');PVW=f;deepNav();const t0=Date.now();while(!((pv=pvOf(f).slice(0,10)).length&&dp()>=16)&&Date.now()-t0<10000&&PVW==f)await new Promise(r=>setTimeout(r,150));PVW=null;if(!pv.length){kb.classList.remove('run');return}}
  const id=LN={};kb.classList.add('run');peek=new Chess(f);sel=hl=null;LA=[];draw(); // the fish: just the pieces, sliding, with the from/to squares lit
  for(let i=0;i<pv.length;i++){await new Promise(r=>setTimeout(r,i?900:500));if(LN!==id)return;const m_=peek.move(U(pv[i]));if(!m_)break;draw();slide(m_.from,m_.to);$('#engPV').querySelectorAll('.pvm').forEach((e,k)=>e.classList.toggle('on',k==i))}
  await new Promise(r=>setTimeout(r,1400));kb.classList.remove('run');if(LN===id){LN=null;peek=null;LA=[];redraw()}}
