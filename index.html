@@ -173,7 +173,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 </div>
 
 <details id="about" style="text-align:center;font:11px var(--f);color:var(--mute);margin:16px auto 0;max-width:420px;padding:0 16px"><summary style="cursor:pointer;opacity:.7">About &amp; licences</summary><p style="margin:6px 0;line-height:1.5">InChessting &copy; 2026 Will McCutcheon. Free software under the <a href="https://github.com/DrWillMcCutcheon/InChessting/blob/main/LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU GPL v3</a>, with NO WARRANTY. Uses Stockfish (GPL-3.0), chess.js (BSD-2), the tensorflow_chessbot network (MIT) and Lichess opening names (CC0). Source code and full credits: <a href="https://github.com/DrWillMcCutcheon/InChessting" target="_blank" rel="noopener" style="color:inherit">github.com/DrWillMcCutcheon/InChessting</a></p></details>
-<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build d38b747b3e</p>
+<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build abf9360ce8</p>
 <script src="chess.js"></script>
 <script>
 const $=s=>document.querySelector(s),ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -725,7 +725,8 @@ function dmsg({data}){const l=String(data);if(!DJ)return;
 let lvT=0,lvD=0;function live(){const V=RV&&RV.VL,J=DJ,d=J&&J.d-1,L=J&&J.H[d];if(!V&&RV&&J&&!J.u&&J.f==cardF()&&J.d!=lvD&&mode=='review'&&!SC&&!SG&&!LN&&!peek&&Date.now()-lvT>500){lvT=Date.now();lvD=J.d;return ladder(RV.k-1)} // game card: draw the depth trail as it grows
  if(!V||J.u||d<12||!L||J.f!=cardF()||mode!='review'||SC||SG||LN||peek||Date.now()-lvT<300||(PS[J.f]?.d||0)>=d)return;lvT=Date.now();
  const T=PTs(J.f)&&put(J.f,L.filter(Boolean),d,J.H).slice().sort((a,c)=>c.w-a.w)||PTs(J.f);if(!T)return;const P=PEND,cu=V.mv[V.i-1].u,pw=(T.find(t=>same(t.u,cu))||{w:-1}).w;if(P&&P.V===V&&V.i==P.i&&P.f==J.f&&Date.now()<P.t&&J.d>P.d&&T[0].w-pw>=1){P.d=J.d;vGo(V.i-1);vplay(T[0].u,1)}else vGo(V.i,1)}
-function deepDone(J){if(J.x&&XT){XT.done=1;thinkUI()}const L=J.L.filter(Boolean);if(!L.length||J.d<8)return;const tl_=lT(L);thinkUI();
+const PVS={},pvFor=(f,u)=>{const L=DJ&&DJ.f==f&&DJ.L.find(l=>l&&same(l.u,u));return L&&DJ.d>=(PVS[f]?.[u]?.d||0)?L.pv:PVS[f]?.[u]?.pv};
+function deepDone(J){if(J.x&&XT){XT.done=1;thinkUI()}const L=J.L.filter(Boolean);if(!L.length||J.d<8)return;const P_=PVS[J.f]??={};for(const l of L)if(!P_[l.u]||P_[l.u].d<=J.d)P_[l.u]={pv:l.pv,d:J.d};const tl_=lT(L);thinkUI();
  if(J.u){put(J.f,tl_.slice(0,1),0);applyDeep(J.f);return}
  lvD=0;const nL=L.length,fin=d=>J.H[d]&&J.H[d].filter(Boolean).length>=nL,dd=fin(J.d)?J.d:fin(J.d-1)?J.d-1:J.d,TT=dd==J.d?tl_:J.H[dd].filter(Boolean);DT[J.f]={H:J.H,T:TT,d:dd,sd:J.sd,wdl:L[0].wdl,cp:L[0].cp,mate:L[0].mate,pv:L[0].pv,nodes:J.nodes,nps:J.nps,done:1,top:J.top||J.x};applyDeep(J.f);if(J.f==EPF)epInfo()}
 function applyDeep(f){if(!RV)return;const D=DT[f],j=RV.F.indexOf(f);if(D&&D.T)put(f,D.T,D.d,D.H);
@@ -768,12 +769,13 @@ let BLA=ls.get('ct.pvA',false),LA=[];const PVN=6,pvOf=f=>{const D=DJ&&DJ.f==f&&!
 function slide(a,b){const q=s=>$('#board').querySelector(`[aria-label="${s}"],[aria-label^="${s} "]`),A=q(a),B=q(b),p=B&&B.querySelector('.pw,.pb');if(!A||!p)return;const r=A.getBoundingClientRect(),t=B.getBoundingClientRect();
  B.style.overflow='visible';B.style.zIndex=3;B.style.position='relative';p.style.transition='none';p.style.transform=`translate(${r.left-t.left}px,${r.top-t.top}px)`;p.style.position='relative';p.style.zIndex=5;p.getBoundingClientRect();p.style.transition='transform .38s cubic-bezier(.3,.7,.3,1)';p.style.transform='none';setTimeout(()=>{B.style.overflow=B.style.zIndex=''},420)}
 const curF=()=>RV&&(RV.VL?vfen():RV.F[RV.k]);
-let PVW=null;async function pvPlay(){const f=cardF()||EPF||curF(), // the line from the card's position: the best move there (the green arrow), then how it goes on
- kb=$('[data-a="rvKey"]');let pv=pvOf(f).slice(0,10);
- // no line for this position yet: put it first for the deep search and wait a moment for one
- const dp=()=>Math.max(DJ&&DJ.f==f&&!DJ.u?DJ.d:0,DT[f]?.d||0);
- // a line from a shallow search goes wrong after a move or two: put this position first and wait (up to 10 s) for depth 16
- if(!pv.length||dp()<16){kb.classList.add('run');PVW=f;deepNav();const t0=Date.now();while(!((pv=pvOf(f).slice(0,10)).length&&dp()>=16)&&Date.now()-t0<10000&&PVW==f)await new Promise(r=>setTimeout(r,150));PVW=null;if(!pv.length){kb.classList.remove('run');return}}
+let PVW=null;// the fish plays on from the board: the continuation of the move just played, taken from the same search that grades it on the card
+// (its line in the top-10 search of the position before it, or its own search if it is outside the top 10); with no move yet, the board's own line
+async function pvPlay(){const kb=$('[data-a="rvKey"]'),f0=cardF(),bf=curF(),V=RV.VL,mu=V?V.i&&V.mv[V.i-1].u:RV.k&&(m=>m.from+m.to+(m.promotion||''))(RV.S[RV.k-1]);let f=bf,pv=[];
+ const dp=g=>Math.max(DJ&&DJ.f==g&&!DJ.u?DJ.d:0,DT[g]?.d||0),wait=async(g,ok)=>{kb.classList.add('run');PVW=g;deepNav();const t0=Date.now();while(!ok()&&Date.now()-t0<10000&&PVW==g)await new Promise(r=>setTimeout(r,150));PVW=null};
+ if(f0&&mu){const got=()=>(pv=(pvFor(f0,mu)||[]).slice(1,11)).length&&dp(f0)>=16;if(!got())await wait(f0,got);if(!pv.length&&!DQ.some(x=>x.f==f0)){DQ.push({f:f0,u:mu});deepNav();await wait(f0,()=>(pv=(pvFor(f0,mu)||[]).slice(1,11)).length)}}
+ if(!pv.length){f=bf;const got=()=>(pv=pvOf(f).slice(0,10)).length&&dp(f)>=16;if(!got())await wait(f,got)}
+ if(!pv.length||curF()!=bf){kb.classList.remove('run');return}
  const id=LN={};kb.classList.add('run');peek=new Chess(f);sel=hl=null;LA=[];draw(); // the fish: just the pieces, sliding, with the from/to squares lit
  for(let i=0;i<pv.length;i++){await new Promise(r=>setTimeout(r,i?900:500));if(LN!==id)return;const m_=peek.move(U(pv[i]));if(!m_)break;draw();slide(m_.from,m_.to);$('#engPV').querySelectorAll('.pvm').forEach((e,k)=>e.classList.toggle('on',k==i))}
  await new Promise(r=>setTimeout(r,1400));kb.classList.remove('run');if(LN===id){LN=null;peek=null;LA=[];redraw()}}
