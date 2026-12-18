@@ -177,7 +177,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 
 <div id="shareApp" style="text-align:center;margin:22px auto 0;padding:0 16px"><button class="btn" id="shareB">Share InChessting</button><div class="why" style="margin-top:6px;font-size:12px"><a href="https://drwillmccutcheon.github.io/InChessting/" style="color:inherit">drwillmccutcheon.github.io/InChessting</a></div></div>
 <details id="about" style="text-align:center;font:11px var(--f);color:var(--mute);margin:16px auto 0;max-width:420px;padding:0 16px"><summary style="cursor:pointer;opacity:.7">About &amp; licences</summary><p style="margin:6px 0;line-height:1.5">InChessting &copy; 2026 Will McCutcheon. Free software under the <a href="https://github.com/DrWillMcCutcheon/InChessting/blob/main/LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU GPL v3</a>, with NO WARRANTY. Uses Stockfish (GPL-3.0), chess.js (BSD-2), the tensorflow_chessbot network (MIT) and Lichess opening names (CC0). Source code and full credits: <a href="https://github.com/DrWillMcCutcheon/InChessting" target="_blank" rel="noopener" style="color:inherit">github.com/DrWillMcCutcheon/InChessting</a></p></details>
-<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build 4760b8385c</p>
+<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build c2c7bad0a5</p>
 <script src="chess.js"></script>
 <script>
 const $=s=>document.querySelector(s),ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -367,7 +367,10 @@ const persist=()=>mode=='play'&&ls.set('ct.game',{pgn:G.pgn(),me,notes,skill:$('
 function save(fen,played,cls){if(drills.some(d=>d.fen==fen))return;drills.unshift({id:Date.now()+'',fen,note:`You played ${played} (${cls.toLowerCase()})`,streak:0});ls.set('ct.drills',drills);dcount()}
 const active=()=>drills.filter(d=>d.streak<2),dcount=()=>$('#dn').textContent=active().length?`(${active().length})`:'';
 const DL='depth 16 movetime 4000';
-async function drill(d){mode='drill';rd={};D=d||active().sort((a,b)=>(a.seen||0)-(b.seen||0))[0];arrow=null;sel=null;
+// next drill: from the least-practised ones, at random, and not from the same game as the last one when there is a choice
+const dGrp=d=>(d.note||'').split(':')[0];let DLAST='';
+function dPick(){const A=active();if(!A.length)return null;const lo=Math.min(...A.map(d=>d.seen||0)),P=A.filter(d=>(d.seen||0)<=lo+1),Q=P.filter(d=>dGrp(d)!=DLAST),R=Q.length?Q:P;return R[Math.random()*R.length|0]}
+async function drill(d){mode='drill';rd={};D=d||dPick();if(D)DLAST=dGrp(D);arrow=null;sel=null;
  if(!D){say('#dcoach','<span class="lbl">Drills</span><div class="grade">All clear</div><div class="why">No open drills. Play a game; your mistakes land here automatically.</div>');G.reset();draw();return}
  G.load(D.fen);me=G.turn();flip=me=='b';firstTry=true;shown=false;dG={};dT=null;dRev=0;dPw=null;gplot($('#dPlot2'),null);{const did=D.id;ev(D.fen,20,TOP,10).then(o=>{if(D&&D.id==did){dT=tl(o);dPw=dPw??W(o.cp);gplot($('#dPlot2'),dT,dG,dRev,D.fen,dPw)}})}$('#reveal').textContent='Show answer';busy=true;draw();say('#dcoach',`<span class="lbl">${D.ex?'Example drill':'From your games'}</span><div class="grade">${me=='w'?'White':'Black'} to move</div><div class="why">${D.note}. Find the strongest move.</div>`);
  pre={...await ev(D.fen,20,DL),fen:D.fen};dPw=W(pre.cp);gplot($('#dPlot2'),dT,dG,dRev,D.fen,dPw);if(!D.ans&&pre.best)D.ans=pre.best;if(!D.pv&&pre.best==D.ans&&pre.pv){D.pv=pre.pv;ls.set('ct.drills',drills)}pre.best=D.ans||pre.best;busy=false;bar(pre);dlist()}
