@@ -182,7 +182,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 
 <div id="shareApp" style="text-align:center;margin:22px auto 0;padding:0 16px"><button class="btn" id="shareB">Share InChessting</button><div class="why" style="margin-top:6px;font-size:12px"><a href="https://drwillmccutcheon.github.io/InChessting/" style="color:inherit">drwillmccutcheon.github.io/InChessting</a></div></div>
 <details id="about" style="text-align:center;font:11px var(--f);color:var(--mute);margin:16px auto 0;max-width:420px;padding:0 16px"><summary style="cursor:pointer;opacity:.7">About &amp; licences</summary><p style="margin:6px 0;line-height:1.5">InChessting &copy; 2026 Will McCutcheon. Free software under the <a href="https://github.com/DrWillMcCutcheon/InChessting/blob/main/LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU GPL v3</a>, with NO WARRANTY. Uses Stockfish (GPL-3.0), chess.js (BSD-2), the tensorflow_chessbot network (MIT) and Lichess opening names (CC0). Source code and full credits: <a href="https://github.com/DrWillMcCutcheon/InChessting" target="_blank" rel="noopener" style="color:inherit">github.com/DrWillMcCutcheon/InChessting</a></p></details>
-<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build 5c0533fcb1</p>
+<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build 5559f6cc86</p>
 <script src="chess.js"></script>
 <script>
 const $=s=>document.querySelector(s),ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -943,7 +943,7 @@ function legend(){const o=$('#lgnd');if(o)return o.remove();const d=document.cre
  const x=()=>{d.remove();removeEventListener('scroll',x)};d.onclick=x;addEventListener('scroll',x,{once:true});document.body.append(d);
  let lo=-1e9;for(const b of d.querySelectorAll('.lgb:not(.sm)')){const sp=b.firstChild,r=b.getBoundingClientRect(),h=sp.offsetHeight,t=Math.max(r.top+(r.height-h)/2,lo+4);sp.style.cssText=`position:absolute;left:50%;transform:translateX(-50%);width:max-content;top:${t-r.top}px`;lo=t+h}}
 let HIST=null;const histL=()=>HIST||(HIST=fetch('hist.json').then(r=>r.json()).catch(()=>[]));
-async function histGo(id){const H=await histL();if(!H.length)return tab('mine',1);let k=H.findIndex(h=>h.id==id);if(k<0){k=(ls.get('ct.histN',-1)+1)%H.length;ls.set('ct.histN',k)}const h=H[k],
+async function histGo(id){const H=await histL();if(!H.length)return tab('mine',1);let k=H.findIndex(h=>h.id==id);if(k<0)k=(ls.get('ct.histN',-1)+1)%H.length;ls.set('ct.histN',k);const h=H[k],
  nm=h.nm||['White','Black'],g={hd:`${h.name.split(' ')[0]}<small>${h.name.split(' ').slice(1).join(' ')}</small><small><button class="btn" data-a="histNext" style="padding:2px 10px;margin-top:4px">Another moment \u21bb</button></small>`,c:h.c,s:h.s,f0:h.f0,tp:JSON.parse(JSON.stringify(h.tp)),tpd:{...h.tpd},rv:h.rv.slice(),opp:h.t,o:h.w,d:'',id:'h-'+h.id,hist:h.id,nosave:1,nm};
  review(g);rvGo(h.j+1)}
 const GAL=[['Shirov: ...Bh3!!','Topalov v Shirov, Linares 1998','8/8/4kpp1/3p1b2/p6P/2B5/6P1/6K1 b - - 0 47','b',0,'Bh3 gxh3 Kf5 Kf2 Ke4 Bxf6 d4 Be7 Kd3 Bc5 Kc4 Be7 Kb3'],
