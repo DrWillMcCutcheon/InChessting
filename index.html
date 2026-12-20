@@ -178,7 +178,7 @@ label.tg{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
 
 <div id="shareApp" style="text-align:center;margin:22px auto 0;padding:0 16px"><button class="btn" id="shareB">Share InChessting</button><div class="why" style="margin-top:6px;font-size:12px"><a href="https://drwillmccutcheon.github.io/InChessting/" style="color:inherit">drwillmccutcheon.github.io/InChessting</a></div></div>
 <details id="about" style="text-align:center;font:11px var(--f);color:var(--mute);margin:16px auto 0;max-width:420px;padding:0 16px"><summary style="cursor:pointer;opacity:.7">About &amp; licences</summary><p style="margin:6px 0;line-height:1.5">InChessting &copy; 2026 Will McCutcheon. Free software under the <a href="https://github.com/DrWillMcCutcheon/InChessting/blob/main/LICENSE" target="_blank" rel="noopener" style="color:inherit">GNU GPL v3</a>, with NO WARRANTY. Uses Stockfish (GPL-3.0), chess.js (BSD-2), the tensorflow_chessbot network (MIT) and Lichess opening names (CC0). Source code and full credits: <a href="https://github.com/DrWillMcCutcheon/InChessting" target="_blank" rel="noopener" style="color:inherit">github.com/DrWillMcCutcheon/InChessting</a></p></details>
-<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build f8cda4cf40</p>
+<p style="text-align:center;font:11px monospace;opacity:.45;margin:12px 0 24px">build 6ecfaacfb3</p>
 <script src="chess.js"></script>
 <script>
 const $=s=>document.querySelector(s),ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -549,8 +549,8 @@ function tagH(j){const t=RV.M&&RV.M[j];if(!t||!RV.N[j])return'';const{F,N}=RV,n=
  const w={only:`${mine?'You':'They'} found the only good move: the next best was ${T&&T[1]?(T[0].w-T[1].w).toFixed(0):'15+'}% worse.`,onlyx:`There was one clearly best move, <b>${bs}</b>, and ${Y.toLowerCase()} missed it.`,brill:`${Y} gave up material and the engine agrees: the position held.`,
   mate:'',hung:`<b>${rp}</b> just takes material.`,tac:`After <b>${rp}</b> material is lost a few moves later.`,miss:`<b>${bs}</b> would have won material.`,slip:`${Y} had ${T?T[0].w.toFixed(0):''}% winning chances and dropped to ${(n.col=='w'?n.w:100-n.w).toFixed(0)}%.`}[t];
  return w?`<div class="why tagl" style="--c:${G.c}"><i>${G.g}</i><b>${G.n}.</b> ${w}</div>`:''}
-// material balance (white minus black) as a faint dotted brick step line on the who's-winning plot: one pawn = 3 points of height, capped at 16
-function mtl(cut,fa,x,y){const F=RV.F,n=Math.min(cut,fa,F.length-1);if(n<1)return'';const ym=i=>y(50+Math.max(-16,Math.min(16,matB(F[i],'w')))*3).toFixed(1);let d=`M0,${ym(0)}`;for(let i=0;i<n;i++)d+=`H${x(i).toFixed(1)}V${ym(i+1)}`;return`<path d="${d}H${(x(n-1)+(x(1)-x(0))/2).toFixed(1)}" class="mtl"/>`}
+// material balance (white minus black) as a faint dotted brick line on the who's-winning plot, point to point so a trade is a spike and a lasting loss a step: one pawn = 3 points of height, capped at 16
+function mtl(cut,fa,x,y){const F=RV.F,n=Math.min(cut,fa,F.length-1);if(n<1)return'';const ym=i=>y(50+Math.max(-16,Math.min(16,matB(F[i],'w')))*3).toFixed(1);let d=`M0,${ym(0)}`;for(let i=0;i<n;i++)d+=`L${x(i).toFixed(1)},${ym(i+1)}`;return`<path d="${d}" class="mtl"/>`}
 // one shaded column for the current move, running down through the move-quality lines and the who's-winning plot
 function curStrip(cx,L){const c=$('#rvCur'),P=$('#plotsLow'),g=$('#rvGood'),G=$('#rvGraph');if(!c)return;if(cx<0||P.hidden||!P.contains(G)){c.hidden=true;return}const r=P.getBoundingClientRect(),a=g.getBoundingClientRect(),b=G.getBoundingClientRect(),w=b.width/L;
  Object.assign(c.style,{left:(b.left-r.left+cx*w)+'px',width:Math.max(2,w)+'px',top:(Math.min(a.top,b.top)-r.top)+'px',height:(Math.max(a.bottom,b.bottom)-Math.min(a.top,b.top))+'px'});c.hidden=false}
